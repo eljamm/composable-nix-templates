@@ -3,8 +3,8 @@
     url = "https://github.com/fricklerhandwerk/flake-inputs/tarball/4.1.0";
     sha256 = "1j57avx2mqjnhrsgq3xl7ih8v7bdhz1kj3min6364f486ys048bm";
   }),
-  self ? flake-inputs.import-flake { src = ./.; },
-  inputs ? self.inputs,
+  flakeSelf ? flake-inputs.import-flake { src = ./.; },
+  inputs ? flakeSelf.inputs,
   system ? builtins.currentSystem,
   pkgs ? import inputs.nixpkgs {
     config = { };
@@ -18,19 +18,19 @@
   lib ? import "${inputs.nixpkgs}/lib",
 }:
 let
-  default = lib.makeScope pkgs.newScope (def: {
+  default = lib.makeScope pkgs.newScope (self: {
     inherit
       lib
       pkgs
-      self
+      flake
+      flakeSelf
       system
       inputs
-      flake
       default # recurse scope
       ;
 
     # Custom library. Contains helper functions, builders, ...
-    devLib = def.callPackage ./nix/lib.nix { };
+    devLib = self.callPackage ./nix/lib.nix { };
 
     ## {{#unless (eq template_name "default")}}
     #! devPkgs = def."!{{template_name}}!".crates;
@@ -43,13 +43,13 @@ let
     ## {{/if}}
 
     ## {{#unless (eq template_name "default")}}
-    "!{{template_name}}!" = def.callPackage "!./nix/{{template_name}}.nix!" { };
+    "!{{template_name}}!" = self.callPackage "!./nix/{{template_name}}.nix!" { };
     ## {{/unless}}
 
-    formatter = def.callPackage ./nix/formatter.nix { };
-    shells = def.callPackage ./nix/shells.nix { };
+    formatter = self.callPackage ./nix/formatter.nix { };
+    shells = self.callPackage ./nix/shells.nix { };
 
-    overlays.default = final: prev: def.devPkgs;
+    overlays.default = final: prev: self.devPkgs;
   });
 
   flake = default.callPackage ./nix/flake { };

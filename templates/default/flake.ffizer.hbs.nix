@@ -1,6 +1,6 @@
 {
   inputs = {
-    nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
+    nixpkgs.url = "https://channels.nixos.org/nixos-unstable-small/nixexprs.tar.zst";
     flake-utils.url = "github:numtide/flake-utils";
 
     ## {{#if (eq template_name "rust") }}
@@ -22,6 +22,8 @@
   outputs =
     { self, ... }@inputs:
     let
+      flakeSelf = self;
+
       inherit (inputs.flake-utils.lib)
         eachSystem
         eachSystemPassThrough
@@ -32,7 +34,7 @@
         "x86_64-linux"
       ];
 
-      getDefault = system: (import ./. { inherit self inputs system; });
+      getDefault = system: (import ./. { inherit flakeSelf inputs system; });
       importFlake = arg: system: (getDefault system).flake.${arg} or { };
 
       # independant of system (e.g. nixosModules)
