@@ -17,7 +17,7 @@ let
   flake.perSystem = {
     formatter = default.formatter.package;
 
-    devShells = default.devShells;
+    devShells = default.shells;
     packages = flattenFlakeAttrs default.devPkgs;
 
     checks = flake.perSystem.packages;
